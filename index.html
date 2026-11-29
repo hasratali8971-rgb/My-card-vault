@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card Vault</title>
+<style>
+body{background:#121216;color:white;font-family:sans-serif;margin:0;padding:10px}
+.header{background:#1c1c22;padding:15px;border-radius:15px;display:flex;justify-content:space-between}
+.tabs{display:flex;gap:8px;margin:12px 0}
+.tabs button{flex:1;padding:10px;border:none;border-radius:12px;background:#2a2a33;color:white}
+.tabs button.active{background:#ff4d6d}
+.search{width:100%;padding:12px;border-radius:12px;border:none;background:#23232c;color:white;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#20202a;border-radius:18px;padding:10px;text-align:center}
+.card img{width:100%;height:140px;object-fit:cover;border-radius:12px}
+.card h3{margin:8px 0 2px;font-size:15px}
+.card p{margin:2px;color:#ffcc00;font-size:13px}
+.buy{width:100%;padding:10px;border:none;border-radius:10px;background:#ff4d6d;color:white;font-weight:bold;margin-top:8px}
+.owned{background:#22c55e!important}
+</style>
+</head>
+<body>
+<div class="header"><b>CARD VAULT</b><span>💎 <span id="shards">160</span></span></div>
+<div class="tabs">
+<button class="active" onclick="show('deck')">Deck</button>
+<button onclick="show('store')">Store</button>
+<button onclick="show('games')">Games</button>
+<button onclick="show('profile')">Profile</button>
+</div>
+<input class="search" placeholder="Search cards..." oninput="searchCard(this.value)">
+<div id="deckPage"><h3>Your Deck - <span id="count">0</span> Owned</h3><div class="grid" id="deckGrid"></div><p id="empty">Abhi koi card nahi hai. Store se kharido!</p></div>
+<div id="storePage" style="display:none"><h3>Store</h3><div class="grid" id="storeGrid"></div></div>
+<div id="gamesPage" style="display:none"><h3>Games</h3><div class="card"><h3>🎮 Mines</h3><button class="buy" onclick="playGame()">Play - Win 50 💎</button></div><br><div class="card"><h3>🃏 Match Cards</h3><button class="buy" onclick="playGame()">Play - Win 50 💎</button></div></div>
+<div id="profilePage" style="display:none"><h3>VEGETA</h3><p>Shards: 💎 <span id="shards2">160</span></p><p>Owned: <span id="count2">0</span> Cards</p></div>
+<script>
+let shards = localStorage.getItem('shards') ? parseInt(localStorage.getItem('shards')) : 160;
+let owned = JSON.parse(localStorage.getItem('owned') || '[]');
+let cards = [
+{name:"Minato Namikaze", rarity:"Legendary", price:8000, img:"https://i.imgur.com/8Qm8X5v.jpg"},
+{name:"Goku", rarity:"Epic", price:1500, img:"https://i.imgur.com/3GqXk9Z.jpg"},
+{name:"Kakashi", rarity:"Rare", price:500, img:"https://i.imgur.com/1XkK7pL.jpg"},
+{name:"Wang Ling", rarity:"Legendary", price:8000, img:"https://i.imgur.com/5YkQ9mN.jpg"},
+{name:"Rimuru", rarity:"Epic", price:1500, img:"https://i.imgur.com/2Qm8X5v.jpg"},
+{name:"Minato", rarity:"Common", price:500, img:"https://i.imgur.com/8Qm8X5v.jpg"},
+];
+function save(){ localStorage.setItem('shards', shards); localStorage.setItem('owned', JSON.stringify(owned)); update(); }
+function update(){ document.getElementById('shards').innerText = shards; document.getElementById('shards2').innerText = shards; document.getElementById('count').innerText = owned.length; document.getElementById('count2').innerText = owned.length; render(); }
+function render(){
+let s = document.getElementById('storeGrid'); s.innerHTML='';
+cards.forEach((c,i)=>{ let has = owned.includes(i); s.innerHTML += `<div class="card"><img src="${c.img}"><h3>${c.name}</h3><p>${c.rarity}</p><button class="buy ${has?'owned':''}" onclick="buy(${i})">${has?'Owned ✅':c.price+' 💎 Buy'}</button></div>`; });
+let d = document.getElementById('deckGrid'); d.innerHTML='';
+owned.forEach(i=>{ let c=cards[i]; d.innerHTML += `<div class="card"><img src="${c.img}"><h3>${c.name}</h3><p>${c.rarity}</p></div>`; });
+document.getElementById('empty').style.display = owned.length? 'none':'block';
+}
+function buy(i){ if(owned.includes(i)) return alert('Ye pehle se hai!'); if(shards < cards[i].price) return alert('Shards kam hai! Games khelo'); shards -= cards[i].price; owned.push(i); save(); alert(cards[i].name + ' mil gaya!'); }
+function playGame(){ shards += 50; save(); alert('Jeet gaye! +50 💎'); }
+function show(p){ ['deck','store','games','profile'].forEach(x=> document.getElementById(x+'Page').style.display = x==p?'block':'none'); document.querySelectorAll('.tabs button').forEach((b,idx)=> b.classList.toggle('active', ['deck','store','games','profile'][idx]==p)); }
+function searchCard(v){ document.querySelectorAll('#storeGrid .card').forEach(c=> c.style.display = c.innerText.toLowerCase().includes(v.toLowerCase())?'block':'none'); }
+update();
+</script>
+</body>
+  </html>
