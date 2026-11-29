@@ -1,62 +1,84 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Card Vault</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CARD VAULT</title>
 <style>
-body{background:#121216;color:white;font-family:sans-serif;margin:0;padding:10px}
-.header{background:#1c1c22;padding:15px;border-radius:15px;display:flex;justify-content:space-between}
-.tabs{display:flex;gap:8px;margin:12px 0}
-.tabs button{flex:1;padding:10px;border:none;border-radius:12px;background:#2a2a33;color:white}
-.tabs button.active{background:#ff4d6d}
-.search{width:100%;padding:12px;border-radius:12px;border:none;background:#23232c;color:white;margin-bottom:12px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{background:#20202a;border-radius:18px;padding:10px;text-align:center}
-.card img{width:100%;height:140px;object-fit:cover;border-radius:12px}
-.card h3{margin:8px 0 2px;font-size:15px}
-.card p{margin:2px;color:#ffcc00;font-size:13px}
-.buy{width:100%;padding:10px;border:none;border-radius:10px;background:#ff4d6d;color:white;font-weight:bold;margin-top:8px}
-.owned{background:#22c55e!important}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0b0e1a;color:#fff;padding-bottom:40px}
+header{padding:16px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:900} .logo span{color:#a855f7}
+.topbtn{background:#1e2438;padding:8px 14px;border-radius:20px;font-size:13px}
+.search{margin:10px 16px;background:#1e2438;border-radius:12px;padding:12px;display:flex;gap:8px}
+.search input{flex:1;background:transparent;border:none;color:#fff;outline:none;font-size:15px}
+.filters{display:flex;gap:8px;padding:0 16px;overflow-x:auto}
+.filters button{background:#1e2438;border:none;color:#fff;padding:8px 16px;border-radius:20px;white-space:nowrap}
+.filters button.active{background:#a855f7}
+.hero{margin:16px;background:linear-gradient(135deg,#7c3aed,#db2777);border-radius:16px;padding:20px}
+.hero h1{font-size:28px;line-height:1.1} .hero p{margin:10px 0;font-size:13px;opacity:.9}
+.hero button{background:#fff;border:none;padding:10px 18px;border-radius:20px;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 16px}
+.card{background:#151a2e;border-radius:16px;overflow:hidden}
+.card-img{height:150px;display:flex;align-items:center;justify-content:center;font-size:70px}
+.c1{background:linear-gradient(135deg,#f59e0b,#ef4444)} .c2{background:linear-gradient(135deg,#f97316,#facc15)} .c3{background:linear-gradient(135deg,#3b82f6,#06b6d4)} .c4{background:linear-gradient(135deg,#8b5cf6,#ec4899)} .c5{background:linear-gradient(135deg,#10b981,#14b8a6)} .c6{background:linear-gradient(135deg,#ef4444,#7c2d12)}
+.card-body{padding:12px}
+.badge{font-size:10px;background:#f59e0b;color:#000;padding:3px 8px;border-radius:10px;font-weight:700}
+.card-body h3{margin:6px 0 2px;font-size:16px} .card-body p{font-size:12px;color:#94a3b8}
+.price{margin:8px 0;font-weight:800} .price span{font-size:11px;color:#94a3b8;font-weight:400}
+.btns{display:flex;gap:6px} .btns button{flex:1;border:none;padding:8px;border-radius:10px;font-size:12px;font-weight:700}
+.add{background:#a855f7;color:#fff} .buy{background:#fff}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#22c55e;padding:10px 18px;border-radius:20px;font-size:13px;display:none;z-index:99}
+nav{position:fixed;bottom:0;left:0;right:0;background:#151a2e;display:flex;justify-content:space-around;padding:12px 0;font-size:12px}
 </style>
 </head>
 <body>
-<div class="header"><b>CARD VAULT</b><span>💎 <span id="shards">160</span></span></div>
-<div class="tabs">
-<button class="active" onclick="show('deck')">Deck</button>
-<button onclick="show('store')">Store</button>
-<button onclick="show('games')">Games</button>
-<button onclick="show('profile')">Profile</button>
+<header><div class="logo">🃏 CARD <span>VAULT</span></div><div class="topbtn">🛒 Cart: <b id="cart">0</b> | Deck: <b id="deck">0</b></div></header>
+
+<div class="search">🔍 <input id="search" placeholder="Search cards... Minato, Goku..." oninput="filterCards()"></div>
+
+<div class="filters">
+<button class="active" onclick="setFilter('all',this)">All</button>
+<button onclick="setFilter('anime',this)">Anime</button>
+<button onclick="setFilter('legend',this)">Legends</button>
+<button onclick="setFilter('rare',this)">Rare</button>
+<button onclick="setFilter('god',this)">God Tier</button>
 </div>
-<input class="search" placeholder="Search cards..." oninput="searchCard(this.value)">
-<div id="deckPage"><h3>Your Deck - <span id="count">0</span> Owned</h3><div class="grid" id="deckGrid"></div><p id="empty">Abhi koi card nahi hai. Store se kharido!</p></div>
-<div id="storePage" style="display:none"><h3>Store</h3><div class="grid" id="storeGrid"></div></div>
-<div id="gamesPage" style="display:none"><h3>Games</h3><div class="card"><h3>🎮 Mines</h3><button class="buy" onclick="playGame()">Play - Win 50 💎</button></div><br><div class="card"><h3>🃏 Match Cards</h3><button class="buy" onclick="playGame()">Play - Win 50 💎</button></div></div>
-<div id="profilePage" style="display:none"><h3>VEGETA</h3><p>Shards: 💎 <span id="shards2">160</span></p><p>Owned: <span id="count2">0</span> Cards</p></div>
+
+<div class="hero"><h1>COLLECT.<br>TRADE.<br>DOMINATE.</h1><p>8 Legendary Cards • Live Trading • 2,847 Players Online</p><button onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'})">Browse Cards →</button></div>
+
+<div class="grid" id="grid"></div>
+<div class="toast" id="toast"></div>
+<nav><span>🏠 Home</span><span>🃏 Collection</span><span>⚔️ Games</span><span>👤 Profile</span></nav>
+
 <script>
-let shards = localStorage.getItem('shards') ? parseInt(localStorage.getItem('shards')) : 160;
-let owned = JSON.parse(localStorage.getItem('owned') || '[]');
-let cards = [
-{name:"Minato Namikaze", rarity:"Legendary", price:8000, img:"https://i.imgur.com/8Qm8X5v.jpg"},
-{name:"Goku", rarity:"Epic", price:1500, img:"https://i.imgur.com/3GqXk9Z.jpg"},
-{name:"Kakashi", rarity:"Rare", price:500, img:"https://i.imgur.com/1XkK7pL.jpg"},
-{name:"Wang Ling", rarity:"Legendary", price:8000, img:"https://i.imgur.com/5YkQ9mN.jpg"},
-{name:"Rimuru", rarity:"Epic", price:1500, img:"https://i.imgur.com/2Qm8X5v.jpg"},
-{name:"Minato", rarity:"Common", price:500, img:"https://i.imgur.com/8Qm8X5v.jpg"},
+let cart=0, deck=0, cur='all';
+let cards=[
+{n:"Minato Namikaze",s:"Naruto • Hokage",c:"anime",e:"⚡",g:"c1",b:"LEGENDARY",p:"₹499"},
+{n:"Goku Ultra Instinct",s:"Dragon Ball • Saiyan",c:"god",e:"🔥",g:"c2",b:"GOD TIER",p:"₹999"},
+{n:"Kakashi Hatake",s:"Naruto • Copy Ninja",c:"anime",e:"👁️",g:"c3",b:"RARE",p:"₹349"},
+{n:"Wang Ling",s:"Daily Life • Immortal",c:"legend",e:"🍜",g:"c4",b:"LEGENDARY",p:"₹599"},
+{n:"Satoru Gojo",s:"JJK • Strongest",c:"god",e:"💙",g:"c3",b:"GOD TIER",p:"₹899"},
+{n:"Tanjiro Kamado",s:"Demon Slayer",c:"anime",e:"⚔️",g:"c5",b:"RARE",p:"₹299"},
+{n:"Monkey D. Luffy",s:"One Piece • Pirate King",c:"legend",e:"🏴‍☠️",g:"c2",b:"LEGENDARY",p:"₹549"},
+{n:"Naruto Uzumaki",s:"Naruto • Hokage",c:"anime",e:"🦊",g:"c6",b:"LEGENDARY",p:"₹449"},
 ];
-function save(){ localStorage.setItem('shards', shards); localStorage.setItem('owned', JSON.stringify(owned)); update(); }
-function update(){ document.getElementById('shards').innerText = shards; document.getElementById('shards2').innerText = shards; document.getElementById('count').innerText = owned.length; document.getElementById('count2').innerText = owned.length; render(); }
 function render(){
-let s = document.getElementById('storeGrid'); s.innerHTML='';
-cards.forEach((c,i)=>{ let has = owned.includes(i); s.innerHTML += `<div class="card"><img src="${c.img}"><h3>${c.name}</h3><p>${c.rarity}</p><button class="buy ${has?'owned':''}" onclick="buy(${i})">${has?'Owned ✅':c.price+' 💎 Buy'}</button></div>`; });
-let d = document.getElementById('deckGrid'); d.innerHTML='';
-owned.forEach(i=>{ let c=cards[i]; d.innerHTML += `<div class="card"><img src="${c.img}"><h3>${c.name}</h3><p>${c.rarity}</p></div>`; });
-document.getElementById('empty').style.display = owned.length? 'none':'block';
+let q=document.getElementById('search').value.toLowerCase();
+let html='';
+cards.forEach(c=>{
+if(cur!=='all' && c.c!==cur) return;
+if(!c.n.toLowerCase().includes(q)) return;
+html+=`<div class="card"><div class="card-img ${c.g}">${c.e}</div><div class="card-body"><span class="badge">${c.b}</span><h3>${c.n}</h3><p>${c.s}</p><div class="price">${c.p} <span>• In Stock</span></div><div class="btns"><button class="add" onclick="addDeck('${c.n}')">+ Deck</button><button class="buy" onclick="buy('${c.n}')">Buy</button></div></div></div>`;
+});
+document.getElementById('grid').innerHTML=html||'<p style="padding:20px">No cards found</p>';
 }
-function buy(i){ if(owned.includes(i)) return alert('Ye pehle se hai!'); if(shards < cards[i].price) return alert('Shards kam hai! Games khelo'); shards -= cards[i].price; owned.push(i); save(); alert(cards[i].name + ' mil gaya!'); }
-function playGame(){ shards += 50; save(); alert('Jeet gaye! +50 💎'); }
-function show(p){ ['deck','store','games','profile'].forEach(x=> document.getElementById(x+'Page').style.display = x==p?'block':'none'); document.querySelectorAll('.tabs button').forEach((b,idx)=> b.classList.toggle('active', ['deck','store','games','profile'][idx]==p)); }
-function searchCard(v){ document.querySelectorAll('#storeGrid .card').forEach(c=> c.style.display = c.innerText.toLowerCase().includes(v.toLowerCase())?'block':'none'); }
-update();
+function setFilter(f,btn){cur=f;document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();}
+function filterCards(){render();}
+function addDeck(n){deck++;document.getElementById('deck').innerText=deck;show(n+' added to Deck!')}
+function buy(n){cart++;document.getElementById('cart').innerText=cart;show(n+' added to Cart!')}
+function show(t){let e=document.getElementById('toast');e.innerText=t;e.style.display='block';setTimeout(()=>e.style.display='none',2000)}
+render();
 </script>
 </body>
   </html>
